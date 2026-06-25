@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ポイ活マスター - 究極レート計算ツール</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap');
+        
+        :root {
+            --primary: 234 179 8;
+        }
+        
+        body {
+            font-family: 'Noto Sans JP', system-ui, sans-serif;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+        }
+        
+        .dark .glass {
+            background: rgba(17, 24, 39, 0.95);
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid rgb(234 179 8);
+            color: rgb(234 179 8);
+        }
+        
+        .result-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .coin {
+            animation: spin 20s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-gray-900 dark:to-slate-900 min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="border-b border-amber-200 dark:border-gray-700 bg-white/80 dark:bg-gray-900/80 sticky top-0 z-50 glass">
+            <div class="px-8 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-yellow-500 rounded-2xl flex items-center justify-center text-3xl shadow-lg coin">💰</div>
+                    <div>
+                        <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">ポイ活マスター</h1>
+                        <p class="text-amber-600 dark:text-amber-400 text-sm font-medium">究極のレート計算ツール</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    <button onclick="toggleDarkMode()" 
+                            class="w-10 h-10 flex items-center justify-center rounded-2xl hover:bg-amber-100 dark:hover:bg-gray-800 transition-colors">
+                        <i id="theme-icon" class="fas fa-moon text-xl"></i>
+                    </button>
+                    <div class="flex items-center bg-amber-100 dark:bg-gray-800 rounded-3xl px-4 py-1.5 text-sm font-medium">
+                        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse mr-2"></div>
+                        2026年6月最新データ
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="px-8 flex border-t border-amber-100 dark:border-gray-700">
+                <button onclick="switchTab(0)" class="tab px-8 py-4 text-lg font-medium tab-active flex items-center gap-2" id="tab-0">
+                    <i class="fas fa-calculator"></i> 即時計算
+                </button>
+                <button onclick="switchTab(1)" class="tab px-8 py-4 text-lg font-medium flex items-center gap-2" id="tab-1">
+                    <i class="fas fa-exchange-alt"></i> 交換シミュレーター
+                </button>
+                <button onclick="switchTab(2)" class="tab px-8 py-4 text-lg font-medium flex items-center gap-2" id="tab-2">
+                    <i class="fas fa-chart-line"></i> 比較表
+                </button>
+                <button onclick="switchTab(3)" class="tab px-8 py-4 text-lg font-medium flex items-center gap-2" id="tab-3">
+                    <i class="fas fa-history"></i> 履歴・分析
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab Contents -->
+        <div class="p-8">
+            <!-- Tab 1: 即時計算 -->
+            <div id="content-0" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Input Panel -->
+                    <div class="lg:col-span-5 space-y-8">
+                        <div class="glass rounded-3xl shadow-xl p-8 border border-amber-100 dark:border-gray-700">
+                            <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                                <i class="fas fa-input text-amber-500"></i> 入力情報
+                            </h2>
+                            
+                            <div class="space-y-6">
+                                <!-- Points Input -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">獲得ポイント数</label>
+                                    <div class="relative">
+                                        <input id="points" type="number" value="10000" 
+                                               oninput="calculateAll()"
+                                               class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl px-6 py-5 text-4xl font-semibold focus:outline-none focus:border-amber-400">
+                                        <span class="absolute right-6 top-1/2 -translate-y-1/2 text-2xl text-gray-400">pt</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Service Select -->
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">元サービス</label>
+                                        <select id="source" onchange="calculateAll()" 
+                                                class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl px-5 py-4 focus:outline-none focus:border-amber-400 text-lg">
+                                            <option value="moppy">モッピー (1pt=1円)</option>
+                                            <option value="hapitas">ハピタス (1pt=1円)</option>
+                                            <option value="pointtown">ポイントタウン (1pt=1円)</option>
+                                            <option value="trima">トリマ (100マイル=1円, 手数料20%)</option>
+                                            <option value="rakuten">楽天ポイント</option>
+                                            <option value="vpoint">Vポイント</option>
+                                            <option value="dpoint">dポイント</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">交換先</label>
+                                        <select id="target" onchange="calculateAll()" 
+                                                class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl px-5 py-4 focus:outline-none focus:border-amber-400 text-lg">
+                                            <option value="cash">現金</option>
+                                            <option value="amazon">Amazonギフト</option>
+                                            <option value="ana">ANAマイル</option>
+                                            <option value="jal">JALマイル</option>
+                                            <option value="paypay">PayPayポイント</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Additional Factors -->
+                                <div class="bg-amber-50 dark:bg-gray-800/50 rounded-2xl p-6 space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-medium">交換手数料</span>
+                                        <input id="fee" type="number" value="0" oninput="calculateAll()" 
+                                               class="w-24 bg-white dark:bg-gray-700 text-right rounded-xl px-4 py-2 border border-gray-300 dark:border-gray-600">
+                                        <span class="text-sm text-gray-500">円 or %</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-medium">所要時間</span>
+                                        <input id="time" type="number" value="30" oninput="calculateAll()" 
+                                               class="w-24 bg-white dark:bg-gray-700 text-right rounded-xl px-4 py-2 border border-gray-300 dark:border-gray-600">
+                                        <span class="text-sm text-gray-500">分</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Presets -->
+                        <div class="glass rounded-3xl p-6">
+                            <h3 class="font-semibold mb-4 text-lg">クイックプリセット</h3>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button onclick="quickPreset(5000)" class="bg-white dark:bg-gray-800 hover:bg-amber-50 border border-amber-200 rounded-2xl py-4 text-center transition-all active:scale-95">5,000pt</button>
+                                <button onclick="quickPreset(10000)" class="bg-white dark:bg-gray-800 hover:bg-amber-50 border border-amber-200 rounded-2xl py-4 text-center transition-all active:scale-95">10,000pt</button>
+                                <button onclick="quickPreset(50000)" class="bg-white dark:bg-gray-800 hover:bg-amber-50 border border-amber-200 rounded-2xl py-4 text-center transition-all active:scale-95">50,000pt</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Results -->
+                    <div class="lg:col-span-7">
+                        <div id="main-result" class="glass rounded-3xl shadow-2xl p-10 border border-amber-200 dark:border-amber-900">
+                            <div class="flex justify-between items-start mb-8">
+                                <div>
+                                    <div class="text-amber-600 dark:text-amber-400 text-sm font-medium tracking-widest">実質価値</div>
+                                    <div id="result-value" class="text-7xl font-bold text-gray-900 dark:text-white mt-1">8,500</div>
+                                    <div id="result-unit" class="text-3xl text-amber-500">円相当</div>
+                                </div>
+                                <div class="text-right">
+                                    <div id="efficiency" class="text-5xl font-bold text-emerald-500">283</div>
+                                    <div class="text-sm text-gray-500">円/時間</div>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-4 text-center">
+                                <div class="bg-white/60 dark:bg-gray-800 rounded-2xl p-5">
+                                    <div class="text-xs text-gray-500">実質レート</div>
+                                    <div id="rate" class="text-3xl font-semibold">0.85円/pt</div>
+                                </div>
+                                <div class="bg-white/60 dark:bg-gray-800 rounded-2xl p-5">
+                                    <div class="text-xs text-gray-500">手数料後</div>
+                                    <div id="after-fee" class="text-3xl font-semibold text-amber-600">8,000円</div>
+                                </div>
+                                <div class="bg-white/60 dark:bg-gray-800 rounded-2xl p-5">
+                                    <div class="text-xs text-gray-500">マイル価値</div>
+                                    <div id="mile-value" class="text-3xl font-semibold">12,750円</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Breakdown -->
+                        <div class="mt-8 glass rounded-3xl p-8">
+                            <h3 class="font-semibold mb-6 flex items-center gap-2"><i class="fas fa-list"></i> 詳細内訳</h3>
+                            <div id="breakdown" class="space-y-6">
+                                <!-- JS populated -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 2: 交換シミュレーター -->
+            <div id="content-1" class="tab-content hidden">
+                <div class="glass rounded-3xl p-10 max-w-2xl mx-auto">
+                    <h2 class="text-3xl font-bold text-center mb-10">ポイント交換ルートシミュレーター</h2>
+                    
+                    <div class="space-y-8">
+                        <div class="flex gap-6 items-center">
+                            <div class="flex-1">
+                                <select id="from-point" class="w-full p-5 rounded-2xl border text-lg">
+                                    <option value="100">楽天ポイント</option>
+                                    <option value="100">Vポイント</option>
+                                    <option value="50">モッピー → ANA</option>
+                                </select>
+                            </div>
+                            <i class="fas fa-arrow-right text-3xl text-amber-400"></i>
+                            <div class="flex-1">
+                                <select id="to-point" class="w-full p-5 rounded-2xl border text-lg">
+                                    <option value="50">ANAマイル</option>
+                                    <option value="100">PayPay</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <input id="exchange-amount" type="number" value="10000" class="text-center text-6xl font-bold w-64 bg-transparent focus:outline-none">
+                            <p class="text-sm text-gray-500">ポイント</p>
+                        </div>
+                        
+                        <button onclick="simulateExchange()" 
+                                class="w-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-white font-bold py-6 rounded-3xl text-xl shadow-lg transition-all active:scale-[0.98]">
+                            交換シミュレーション実行
+                        </button>
+                        
+                        <div id="exchange-result" class="hidden mt-8 p-8 bg-white dark:bg-gray-800 rounded-3xl text-center">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 3: 比較表 -->
+            <div id="content-2" class="tab-content hidden">
+                <div class="overflow-x-auto glass rounded-3xl p-2">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b text-left">
+                                <th class="p-6 font-medium">サービス</th>
+                                <th class="p-6 font-medium">基本レート</th>
+                                <th class="p-6 font-medium">手数料目安</th>
+                                <th class="p-6 font-medium">実質レート</th>
+                                <th class="p-6 font-medium">おすすめ交換先</th>
+                                <th class="p-6 font-medium">時給目安</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-body" class="text-sm">
+                            <!-- JS populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Tab 4: 履歴 -->
+            <div id="content-3" class="tab-content hidden">
+                <div class="glass rounded-3xl p-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-2xl font-bold">計算履歴</h2>
+                        <button onclick="clearHistory()" class="text-red-500 hover:text-red-600 text-sm flex items-center gap-1">
+                            <i class="fas fa-trash"></i> 全削除
+                        </button>
+                    </div>
+                    <div id="history-list" class="space-y-4 max-h-[600px] overflow-auto">
+                        <!-- JS populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="text-center py-8 text-gray-500 text-sm">
+        ポイ活マスター © 2026 • データは参考値です。公式サイトで最新情報を確認してください。
+    </footer>
+
+    <script>
+        // Tailwind script already included via CDN
+        function initTailwind() {
+            // Already handled by CDN
+        }
+        
+        let history = JSON.parse(localStorage.getItem('poikatsuHistory') || '[]');
+        
+        function calculateAll() {
+            const points = parseFloat(document.getElementById('points').value) || 0;
+            const source = document.getElementById('source').value;
+            const target = document.getElementById('target').value;
+            let fee = parseFloat(document.getElementById('fee').value) || 0;
+            const timeMin = parseFloat(document.getElementById('time').value) || 30;
+            
+            let baseRate = 1.0;
+            let finalValue = points * baseRate;
+            
+            // Adjust based on source
+            if (source.includes('trima')) {
+                baseRate = 0.8; // 20% fee
+                finalValue = points * 0.008; // 100マイル ≈ 0.8円
+            }
+            
+            // Target adjustment
+            let mileMultiplier = 1;
+            if (target === 'ana' || target === 'jal') {
+                mileMultiplier = 2.5; // 仮定価値
+                finalValue *= 2;
+            }
+            
+            // Apply fee
+            let afterFee = finalValue;
+            if (fee > 0) {
+                if (document.getElementById('fee').parentElement.textContent.includes('%')) {
+                    afterFee = finalValue * (1 - fee/100);
+                } else {
+                    afterFee = Math.max(0, finalValue - fee);
+                }
+            }
+            
+            const hourly = timeMin > 0 ? (afterFee / (timeMin / 60)).toFixed(0) : 0;
+            
+            // Update UI
+            document.getElementById('result-value').textContent = Math.round(afterFee).toLocaleString();
+            document.getElementById('rate').textContent = (afterFee / points).toFixed(2) + "円/pt";
+            document.getElementById('after-fee').textContent = Math.round(afterFee).toLocaleString() + "円";
+            document.getElementById('efficiency').textContent = hourly;
+            document.getElementById('mile-value').textContent = Math.round(afterFee * mileMultiplier).toLocaleString() + "円";
+            
+            // Breakdown
+            let breakdownHTML = `
+                <div class="flex justify-between py-3 border-b">
+                    <span>基本価値</span>
+                    <span class="font-medium">${Math.round(finalValue).toLocaleString()}円</span>
+                </div>
+                <div class="flex justify-between py-3 border-b">
+                    <span>交換後価値 (${target})</span>
+                    <span class="font-medium text-emerald-600">${Math.round(afterFee).toLocaleString()}円</span>
+                </div>
+                <div class="flex justify-between py-3">
+                    <span>時給換算</span>
+                    <span class="font-medium">${hourly}円/時間</span>
+                </div>
+            `;
+            document.getElementById('breakdown').innerHTML = breakdownHTML;
+            
+            // Save to history
+            if (points > 100) saveToHistory(points, afterFee, hourly, source, target);
+        }
+        
+        function saveToHistory(points, value, hourly, source, target) {
+            const entry = {
+                date: new Date().toLocaleString('ja-JP'),
+                points: points,
+                value: Math.round(value),
+                hourly: hourly,
+                source: source,
+                target: target
+            };
+            history.unshift(entry);
+            if (history.length > 20) history.pop();
+            localStorage.setItem('poikatsuHistory', JSON.stringify(history));
+            renderHistory();
+        }
+        
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            container.innerHTML = '';
+            
+            history.forEach((entry, i) => {
+                const div = document.createElement('div');
+                div.className = "glass border border-amber-100 dark:border-gray-700 rounded-2xl p-5 flex justify-between items-center hover:shadow-md transition-all";
+                div.innerHTML = `
+                    <div>
+                        <div class="font-medium">${entry.points.toLocaleString()}pt → ${entry.value.toLocaleString()}円</div>
+                        <div class="text-xs text-gray-500">${entry.source} → ${entry.target} | ${entry.date}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-emerald-500 font-bold">${entry.hourly}円/h</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function quickPreset(pt) {
+            document.getElementById('points').value = pt;
+            calculateAll();
+        }
+        
+        function simulateExchange() {
+            const amount = parseFloat(document.getElementById('exchange-amount').value) || 10000;
+            const resultDiv = document.getElementById('exchange-result');
+            
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = `
+                <div class="text-6xl font-bold text-amber-500 mb-2">${Math.round(amount * 0.85).toLocaleString()}円</div>
+                <p class="text-xl mb-6">交換後価値（手数料考慮）</p>
+                <div class="inline-flex items-center gap-8 text-sm">
+                    <div>✅ 即時反映</div>
+                    <div>📉 手数料 3%</div>
+                    <div>🚀 おすすめルート</div>
+                </div>
+            `;
+        }
+        
+        function populateComparison() {
+            const tbody = document.getElementById('comparison-body');
+            const services = [
+                {name: "モッピー", rate: "1pt=1円", fee: "無料多数", effective: "0.95〜1.0円", best: "現金/Amazon", hourly: "高"},
+                {name: "ハピタス", rate: "1pt=1円", fee: "無料多数", effective: "0.97〜1.0円", best: "高額案件", hourly: "最高"},
+                {name: "トリマ", rate: "100マイル=1円", fee: "20%", effective: "0.80円", best: "歩数", hourly: "低"},
+                {name: "楽天ポイント", rate: "変動", fee: "無料", effective: "1.0円+", best: "楽天経済圏", hourly: "自動"},
+            ];
+            
+            let html = '';
+            services.forEach(s => {
+                html += `
+                    <tr class="border-b hover:bg-amber-50 dark:hover:bg-gray-800/50 transition-colors">
+                        <td class="p-6 font-medium">${s.name}</td>
+                        <td class="p-6">${s.rate}</td>
+                        <td class="p-6">${s.fee}</td>
+                        <td class="p-6 font-semibold text-emerald-600">${s.effective}</td>
+                        <td class="p-6">${s.best}</td>
+                        <td class="p-6">${s.hourly}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+        
+        function switchTab(n) {
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('tab-active', i === n);
+            });
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById('content-' + n).classList.remove('hidden');
+        }
+        
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            if (document.documentElement.classList.contains('dark')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+        
+        function clearHistory() {
+            if (confirm('履歴をすべて削除しますか？')) {
+                history = [];
+                localStorage.setItem('poikatsuHistory', JSON.stringify(history));
+                renderHistory();
+            }
+        }
+        
+        // Initialize
+        window.onload = function() {
+            calculateAll();
+            populateComparison();
+            renderHistory();
+            switchTab(0);
+            
+            // Auto calculate on any input change
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateAll);
+                input.addEventListener('change', calculateAll);
+            });
+            
+            // Keyboard support
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.getElementById('points') !== document.activeElement) {
+                    document.getElementById('points').focus();
+                    e.preventDefault();
+                }
+            });
+            
+            console.log('%cポイ活マスター 起動完了 🚀', 'color:#eab308; font-size:14px; font-weight:bold');
+        };
+    </script>
+</body>
+</html>
