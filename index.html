@@ -3,216 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ポイ活マスター - LINE & TikTok Lite 専用</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>ビタドメメーカー</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
-        body { font-family: 'Noto Sans JP', system-ui, sans-serif; }
-        .glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); }
-        .dark .glass { background: rgba(17,24,39,0.95); }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a1f3d, #1e3a5f);
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        canvas {
+            background: #000;
+            border: 3px solid #ffd700;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+        .controls {
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            display: inline-block;
+        }
+        button {
+            padding: 12px 24px;
+            margin: 8px;
+            background: #ffd700;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #ffed4a;
+            transform: scale(1.05);
+        }
+        .info {
+            margin-top: 15px;
+            font-size: 18px;
+            color: #a0e0ff;
+        }
+        .perfect {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 15px #00ff00;
+            animation: flash 0.5s infinite alternate;
+        }
+        @keyframes flash {
+            from { opacity: 0.6; }
+            to { opacity: 1; }
+        }
     </style>
 </head>
-<body class="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-gray-900 dark:to-slate-900 min-h-screen">
-    <div class="max-w-5xl mx-auto p-6">
-        <header class="text-center mb-10">
-            <div class="inline-flex items-center gap-4 bg-white dark:bg-gray-800 rounded-3xl px-8 py-4 shadow-xl">
-                <span class="text-5xl">💰</span>
-                <div>
-                    <h1 class="text-4xl font-bold tracking-tight">ポイ活マスター</h1>
-                    <p class="text-amber-600 dark:text-amber-400">LINEポイント & TikTok Lite 専用ツール</p>
-                </div>
-            </div>
-        </header>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <!-- 入力パネル -->
-            <div class="glass rounded-3xl shadow-2xl p-8 border border-amber-100 dark:border-gray-700">
-                <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
-                    <i class="fas fa-calculator text-amber-500"></i> 計算入力
-                </h2>
-
-                <div class="space-y-8">
-                    <div>
-                        <label class="block text-sm font-medium mb-2">サービス</label>
-                        <select id="source" onchange="calculate()" 
-                                class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl px-6 py-5 text-xl focus:outline-none focus:border-amber-500">
-                            <option value="line">LINEポイント (1pt = 1円)</option>
-                            <option value="tiktok">TikTok Lite (100pt = 1円)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium mb-2">獲得ポイント数</label>
-                        <input id="points" type="number" value="10000" oninput="calculate()"
-                               class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl px-6 py-5 text-5xl font-semibold focus:outline-none focus:border-amber-500 text-center">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium mb-2">交換手数料 (%)</label>
-                            <input id="fee" type="number" value="0" step="0.1" oninput="calculate()"
-                                   class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl px-6 py-4 text-center text-xl">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium mb-2">所要時間 (分)</label>
-                            <input id="time" type="number" value="15" oninput="calculate()"
-                                   class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl px-6 py-4 text-center text-xl">
-                        </div>
-                    </div>
-
-                    <button onclick="quickAdd(10000)" 
-                            class="w-full py-4 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-medium text-lg transition">
-                        +10,000pt 追加
-                    </button>
-                </div>
-            </div>
-
-            <!-- 結果パネル -->
-            <div class="glass rounded-3xl shadow-2xl p-8 border border-amber-100 dark:border-gray-700">
-                <h2 class="text-2xl font-bold mb-6">計算結果</h2>
-                
-                <div class="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-gray-800 dark:to-slate-800 rounded-3xl p-8 text-center mb-8">
-                    <div class="text-amber-600 dark:text-amber-400 text-sm font-medium">PayPayポイント換算</div>
-                    <div id="result-value" class="text-7xl font-bold text-gray-900 dark:text-white mt-2">9,800</div>
-                    <div id="result-unit" class="text-2xl text-amber-500">円相当</div>
-                </div>
-
-                <div class="space-y-6">
-                    <div class="flex justify-between items-center border-b pb-4">
-                        <span class="text-lg">実質レート</span>
-                        <span id="rate" class="text-2xl font-semibold">0.98 円/pt</span>
-                    </div>
-                    <div class="flex justify-between items-center border-b pb-4">
-                        <span class="text-lg">時給換算</span>
-                        <span id="hourly" class="text-3xl font-bold text-emerald-500">2,352 円/時間</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-lg">手数料後価値</span>
-                        <span id="after-fee" class="text-3xl font-semibold">9,800 円</span>
-                    </div>
-                </div>
-
-                <button onclick="saveCurrentResult()" 
-                        class="mt-10 w-full py-5 bg-gradient-to-r from-amber-400 to-yellow-500 text-white font-bold rounded-2xl text-lg shadow-lg hover:shadow-xl transition">
-                    この結果を履歴に保存
-                </button>
+<body>
+    <div class="container">
+        <h1>⚾ ビタドメメーカー ⚾</h1>
+        <p>ボールを完璧にビタッと止めてみよう！<br>捕手のミットを動かして「ビタドメ」を成功させよう</p>
+        
+        <canvas id="game" width="800" height="500"></canvas>
+        
+        <div class="controls">
+            <button onclick="resetGame()">リセット</button>
+            <button onclick="throwBall()">ボールを投げる！</button>
+            <div style="margin-top:10px;">
+                <label>投球速度: <span id="speedVal">60</span>km/h</label><br>
+                <input type="range" id="speed" min="40" max="140" value="60" oninput="updateSpeed(this.value)">
             </div>
         </div>
-
-        <!-- 履歴 -->
-        <div class="mt-12 glass rounded-3xl p-8">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-2xl font-bold">計算履歴</h3>
-                <button onclick="clearHistory()" class="text-red-500 hover:text-red-600 flex items-center gap-2">
-                    <i class="fas fa-trash"></i> 全削除
-                </button>
-            </div>
-            <div id="history-list" class="space-y-4 max-h-96 overflow-auto pr-2">
-                <!-- JSで挿入 -->
-            </div>
+        
+        <div class="info">
+            スコア: <span id="score">0</span>　　ビタドメ成功: <span id="perfectCount">0</span>回
         </div>
+        <div id="result" style="height:40px; margin-top:10px; font-size:22px;"></div>
     </div>
 
-    <footer class="text-center py-8 text-gray-500 text-sm">
-        LINEポイント & TikTok Lite 専用ツール • データは参考値です
-    </footer>
-
     <script>
-        let history = JSON.parse(localStorage.getItem('poikatsuHistory') || '[]');
-
-        function calculate() {
-            const points = parseFloat(document.getElementById('points').value) || 0;
-            const source = document.getElementById('source').value;
-            let feeRate = parseFloat(document.getElementById('fee').value) || 0;
-            const timeMin = parseFloat(document.getElementById('time').value) || 15;
-
-            let baseValue = 0;
-            if (source === 'line') {
-                baseValue = points * 1.0;        // 1pt = 1円
-            } else {
-                baseValue = points * 0.01;       // TikTok Lite: 100pt = 1円
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        
+        let mittX = 400;
+        let ballX = 400;
+        let ballY = 100;
+        let ballSpeed = 4;
+        let isThrowing = false;
+        let velocityY = 0;
+        let score = 0;
+        let perfectCount = 0;
+        let currentSpeed = 60;
+        
+        const mittWidth = 120;
+        const mittHeight = 60;
+        
+        function drawField() {
+            // グラウンド
+            ctx.fillStyle = '#0a3d0a';
+            ctx.fillRect(0, 250, 800, 250);
+            
+            // ベースライン
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(100, 300);
+            ctx.lineTo(700, 300);
+            ctx.stroke();
+            
+            // ホームベース
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(380, 420, 40, 20);
+        }
+        
+        function drawMitt() {
+            // ミット本体
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(mittX - mittWidth/2, 380, mittWidth, mittHeight);
+            
+            // ウェブ部分
+            ctx.fillStyle = '#DAA520';
+            ctx.fillRect(mittX - 30, 390, 60, 40);
+            
+            // 縁
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(mittX - mittWidth/2 + 10, 385, mittWidth - 20, mittHeight - 10);
+        }
+        
+        function drawBall() {
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(ballX, ballY, 18, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 縫い目
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(ballX - 10, ballY - 8);
+            ctx.quadraticCurveTo(ballX, ballY - 15, ballX + 10, ballY - 8);
+            ctx.stroke();
+        }
+        
+        function update() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawField();
+            
+            if (isThrowing) {
+                ballY += velocityY;
+                velocityY += 0.18; // 重力
+                
+                // 横の揺れ
+                ballX += (Math.random() - 0.5) * 1.5;
+                
+                if (ballY > 380) {
+                    // キャッチ判定
+                    const mittLeft = mittX - mittWidth/2 + 20;
+                    const mittRight = mittX + mittWidth/2 - 20;
+                    
+                    if (ballX > mittLeft && ballX < mittRight) {
+                        const distance = Math.abs(ballX - mittX);
+                        
+                        if (distance < 25) {
+                            // 完璧ビタドメ！
+                            perfectCount++;
+                            score += 100;
+                            document.getElementById('result').innerHTML = 
+                                `<span class="perfect">🎉 ビタドメ成功！！！</span>`;
+                            setTimeout(() => document.getElementById('result').innerHTML = '', 1800);
+                        } else {
+                            score += 30;
+                            document.getElementById('result').textContent = 'ナイスキャッチ！';
+                            setTimeout(() => document.getElementById('result').innerHTML = '', 1200);
+                        }
+                        resetBall();
+                    } else {
+                        // 外した
+                        document.getElementById('result').textContent = '惜しい…ミットが動いた！';
+                        setTimeout(() => document.getElementById('result').innerHTML = '', 1200);
+                        resetBall();
+                    }
+                }
             }
-
-            const afterFee = baseValue * (1 - feeRate / 100);
-            const hourly = timeMin > 0 ? (afterFee / (timeMin / 60)).toFixed(0) : 0;
-
-            document.getElementById('result-value').textContent = Math.round(afterFee).toLocaleString();
-            document.getElementById('after-fee').textContent = Math.round(afterFee).toLocaleString() + " 円";
-            document.getElementById('rate').textContent = (afterFee / points).toFixed(3) + " 円/pt";
-            document.getElementById('hourly').textContent = hourly.toLocaleString() + " 円/時間";
+            
+            drawMitt();
+            if (isThrowing || ballY < 500) drawBall();
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('perfectCount').textContent = perfectCount;
         }
-
-        function quickAdd(pt) {
-            let current = parseFloat(document.getElementById('points').value) || 0;
-            document.getElementById('points').value = current + pt;
-            calculate();
+        
+        function resetBall() {
+            isThrowing = false;
+            ballY = 80;
+            ballX = 300 + Math.random() * 200;
+            velocityY = 0;
         }
-
-        function saveCurrentResult() {
-            const points = parseFloat(document.getElementById('points').value) || 0;
-            const sourceName = document.getElementById('source').options[document.getElementById('source').selectedIndex].text;
-            const value = parseFloat(document.getElementById('result-value').textContent.replace(/,/g, '')) || 0;
-            const hourly = parseFloat(document.getElementById('hourly').textContent) || 0;
-
-            const entry = {
-                date: new Date().toLocaleString('ja-JP'),
-                source: sourceName,
-                points: Math.round(points),
-                value: Math.round(value),
-                hourly: Math.round(hourly)
-            };
-
-            history.unshift(entry);
-            if (history.length > 30) history.pop();
-            localStorage.setItem('poikatsuHistory', JSON.stringify(history));
-            renderHistory();
+        
+        function throwBall() {
+            if (isThrowing) return;
+            resetBall();
+            isThrowing = true;
+            velocityY = currentSpeed / 18;
         }
-
-        function renderHistory() {
-            const container = document.getElementById('history-list');
-            container.innerHTML = '';
-
-            if (history.length === 0) {
-                container.innerHTML = `<p class="text-center text-gray-400 py-10">まだ履歴がありません</p>`;
-                return;
+        
+        function updateSpeed(val) {
+            currentSpeed = parseInt(val);
+            document.getElementById('speedVal').textContent = currentSpeed;
+        }
+        
+        function resetGame() {
+            score = 0;
+            perfectCount = 0;
+            resetBall();
+            document.getElementById('result').innerHTML = '';
+        }
+        
+        // マウスでミットを操作
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mittX = e.clientX - rect.left;
+            // 範囲制限
+            if (mittX < 150) mittX = 150;
+            if (mittX > 650) mittX = 650;
+        });
+        
+        // タッチ対応
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            mittX = e.touches[0].clientX - rect.left;
+            if (mittX < 150) mittX = 150;
+            if (mittX > 650) mittX = 650;
+        });
+        
+        // スペースキーで投球
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Spacebar') {
+                throwBall();
             }
-
-            history.forEach(entry => {
-                const div = document.createElement('div');
-                div.className = "flex justify-between items-center bg-white dark:bg-gray-800 p-5 rounded-2xl border border-amber-100 dark:border-gray-700";
-                div.innerHTML = `
-                    <div>
-                        <div class="font-medium">${entry.source}</div>
-                        <div class="text-sm text-gray-500">${entry.points.toLocaleString()} pt → ${entry.value.toLocaleString()} 円</div>
-                        <div class="text-xs text-gray-400">${entry.date}</div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-emerald-500 font-bold text-xl">${entry.hourly} 円/h</div>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        function clearHistory() {
-            if (confirm('すべての履歴を削除しますか？')) {
-                history = [];
-                localStorage.setItem('poikatsuHistory', JSON.stringify(history));
-                renderHistory();
-            }
-        }
-
+        });
+        
+        // ゲームループ
+        setInterval(update, 16);
+        
         // 初期化
-        window.onload = () => {
-            calculate();
-            renderHistory();
-
-            // 入力変更時に自動計算
-            document.querySelectorAll('input, select').forEach(el => {
-                el.addEventListener('input', calculate);
-            });
-        };
+        resetBall();
     </script>
 </body>
 </html>
